@@ -64,7 +64,7 @@ def test_extract_stats_content_block_format():
     }]
     s = extract_stats(msgs)
     assert s["output_tokens"] == 100
-    assert s["input_tokens"]  == 1  # min
+    assert s["input_tokens"]  == 0  # no user messages
 
 
 def test_extract_stats_multiple_turns():

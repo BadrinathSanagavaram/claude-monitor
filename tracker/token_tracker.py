@@ -63,8 +63,8 @@ def extract_stats(messages: list) -> dict:
         elif role == "assistant":
             output_chars += len(text)
 
-    inp = estimate_tokens(input_chars)
-    out = estimate_tokens(output_chars)
+    inp = estimate_tokens(input_chars)  if input_chars  else 0
+    out = estimate_tokens(output_chars) if output_chars else 0
     return {
         "input_tokens":  inp,
         "output_tokens": out,
@@ -248,7 +248,7 @@ def write_to_bigquery(session_id: str, stats: dict, email_sent: bool):
 
 def main():
     # Read from file path arg (passed by hook wrapper) or stdin
-    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+    if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):
         with open(sys.argv[1]) as f:
             raw = f.read()
         os.unlink(sys.argv[1])  # clean up temp file
