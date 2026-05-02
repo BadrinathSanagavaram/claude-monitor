@@ -1,0 +1,52 @@
+name: CI
+
+"on":
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    name: Python Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tracker dependencies
+        run: pip install -r tracker/requirements.txt pytest
+
+      - name: Run token tracker tests
+        run: pytest tracker/tests/ -v
+
+  rust-build:
+    name: Rust Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            claude-logger/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('claude-logger/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Build release binary
+        working-directory: claude-logger
+        run: cargo build --release
+
+      - name: Run Rust tests
+        working-directory: claude-logger
+        run: cargo test

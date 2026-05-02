@@ -1,0 +1,19 @@
+[package]
+name    = "claude-logger"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "claude-logger"
+path = "src/main.rs"
+
+[dependencies]
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono     = { version = "0.4", features = ["serde"] }
+
+[profile.release]
+opt-level     = 3
+lto           = true
+codegen-units = 1
+strip         = true   # strip debug symbols → smaller binary, faster load
